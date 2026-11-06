@@ -1,7 +1,7 @@
 %%% EscapeCR3BP.jl
 %%% Jonathan LeFevre Richmond
 %%% C: 16 June 2026
-%%% U: 27 October 2026
+%%% U: 4 November 2026
 
 clear
 
@@ -26,8 +26,8 @@ JC = map.JC;
 disp(primary+"-centered "+grade+" "+apse+" map: JC = "+JC)
 
 n = length(map.flags);
-xGrid = map.q(1,:);
-yGrid = map.q(2,:);
+% xGrid = map.q(1,:);
+% yGrid = map.q(2,:);
 flags = map.flags;
 periapses = map.periapses;
 periapsesIndices = map.periapsesIndices;
@@ -1814,11 +1814,68 @@ disp("Successfully loaded volume data from MAT file!")
 % grid on
 % set(gca, 'Color', 'k');
 % view(3)
+% % view([-1 1 1])
+% % view([1 1 1])
+% % view([1 -1 1])
 % hold off
-% ax20 = gca;
+% % ax20 = gca;
 % % ax20.SortMethod = 'childorder';
 % % exportgraphics(fig20, 'EscapeCR3BP_20.png', 'BackgroundColor', 'k')
 % % exportgraphics(fig20, 'EscapeCR3BP_20.pdf', 'BackgroundColor', 'w', 'ContentType', 'vector')
+% 
+% X = xVolume(1,:);
+% Y = yVolume(1,:);
+% JCGrid = repmat(JCVolume(:), 1, size(flagsVolume, 2));
+% JCMask = nan(size(flagsVolume));
+% JCMask(flagsVolume == lobe) = JCGrid(flagsVolume == lobe);
+% maxJC = max(JCMask, [], 1);
+% validIdx = ~isnan(maxJC);
+% xClean = X(validIdx);
+% yClean = Y(validIdx);
+% zClean = maxJC(validIdx);
+% xGrid = linspace(-1.2, 1.2, 500);
+% yGrid = linspace(-1.2, 1.2, 500);
+% d = xGrid(2)-xGrid(1);
+% JCMat = nan(500, 500);
+% colIdx = round((xClean-xGrid(1))/d)+1;
+% rowIdx = round((yClean-yGrid(1))/d)+1;
+% linearIdx = sub2ind(size(JCMat), rowIdx, colIdx);
+% JCMat(linearIdx) = zClean;
+% 
+% fig21 = figure("Position", [200 100 1200 750]);
+% hold on
+% scatter(xClean, yClean, 1.75, zClean, 'filled', 'HandleVisibility', 'off')
+% contour(xGrid, yGrid, JCMat, 10, 'LineColor', 0.3*ones(3,1), 'HandleVisibility', 'off')
+% Earth = plot3DBody("Earth", RE/lstarEM, [-muEM, 0, 0]);
+% set(Earth, 'DisplayName', "Earth")
+% Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
+% set(Moon, 'DisplayName', "Moon")
+% axis equal
+% if primary == "Moon"
+%     axis([1-muEM-0.3 1-muEM+0.3 -0.3 0.3])
+% else
+%     axis([-1.25 1.25 -1.25 1.25])
+% end
+% xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
+% ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
+% title("Earth-Moon Rot.: JC = "+JC, 'Interpreter', 'latex')
+% colormap(viridis)
+% cb21 = colorbar;
+% clim([2.9 3.17])
+% cb21.Ticks = 2.9:0.03:3.17;
+% ylabel(cb21, "$JC$", 'Interpreter', 'latex', 'Rotation', 0, 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'center');
+% cb21.Label.Position = cb21.Label.Position+[-3 0.14 0];
+% leg21 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
+% leg21.Position = leg21.Position+[0.07 0 0 0];
+% drawnow;
+% set(leg21.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
+% set(gca, 'Color', 'k');
+% view(2)
+% hold off
+% ax21 = gca;
+% ax21.SortMethod = 'childorder';
+% % exportgraphics(fig21, 'EscapeCR3BP_21.png', 'BackgroundColor', 'k')
+% % exportgraphics(fig21, 'EscapeCR3BP_21.pdf', 'BackgroundColor', 'w', 'ContentType', 'vector')
 
 %% JC Animation
 % fig3 = figure('Position', [200 100 1200 750]);
@@ -1931,14 +1988,14 @@ disp("Successfully loaded volume data from MAT file!")
 
 %% Assisted Escape Figure
 % pointColors = zeros(length(totalDeltavs), 3);
-% DeltavColors = rdbuInvert(1000);
-% % DeltavColors = rdbu(1000);
+% % DeltavColors = rdbuInvert(1000);
+% DeltavColors = rdbu(1000);
 % maxDeltav = 20;
 % % maxDeltav = 50;
 % parfor j = 1:n
 %     if isnan(totalDeltavs(j))
-%         pointColors(j,:) = [1, 1, 1];
-%         % pointColors(j,:) = [0, 0, 0];
+%         % pointColors(j,:) = [1, 1, 1];
+%         pointColors(j,:) = [0, 0, 0];
 %     else
 %         pointColors(j,:) = getColor(DeltavColors, totalDeltavs(j)*1000*lstarEM/tstarEM, [-maxDeltav, maxDeltav]);        
 %     end
@@ -1952,7 +2009,7 @@ disp("Successfully loaded volume data from MAT file!")
 % %         pointColors(j,:) = getColor(DeltavColors, maneuverMetrics(j)*1000, [0, maxDeltav]);        
 % %     end
 % % end
-
+% 
 % fig12 = figure("Position", [200 100 1200 750]);
 % hold on
 % scatter(xGrid, yGrid, 1.75, pointColors, 'filled', 'HandleVisibility', 'off')
@@ -1960,7 +2017,7 @@ disp("Successfully loaded volume data from MAT file!")
 % set(Earth, 'DisplayName', "Earth")
 % Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
 % set(Moon, 'DisplayName', "Moon")
-% scatter(nan, nan, 1.75, 'w', 'filled', 'DisplayName', "Infeasible")
+% scatter(nan, nan, 1.75, 'k', 'filled', 'DisplayName', "Infeasible")
 % % scatter(xPeri, yPeri, 30, 'm', 'filled', 'DisplayName', "Manifold Peris.")
 % % scatter(sol1.y(1,1), sol1.y(2,1), 50, 'c', 'filled', 'HandleVisibility', 'off')
 % % scatter(sol2.y(1,1), sol2.y(2,1), 50, 'c', 'filled', 'HandleVisibility', 'off')
@@ -1974,8 +2031,8 @@ disp("Successfully loaded volume data from MAT file!")
 % xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
 % ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
 % title("Earth-Moon Rot.: JC = "+JC, 'Interpreter', 'latex')
-% colormap(rdbuInvert)
-% % colormap(rdbu)
+% % colormap(rdbuInvert)
+% colormap(rdbu)
 % cb12 = colorbar;
 % clim([-maxDeltav maxDeltav])
 % cb12.Ticks = -maxDeltav:10:maxDeltav;
@@ -1994,12 +2051,12 @@ disp("Successfully loaded volume data from MAT file!")
 % leg12.Position = leg12.Position+[0.1 0 0 0];
 % drawnow;
 % set(leg12.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
-% set(gca, 'Color', 'k');
+% set(gca, 'Color', 'w');
 % view(2)
 % hold off
 % ax12 = gca;
 % ax12.SortMethod = 'childorder';
-% % exportgraphics(fig12, 'EscapeCR3BP_12.png', 'BackgroundColor', 'k')
+% % exportgraphics(fig12, 'EscapeCR3BP_12.png', 'BackgroundColor', 'w')
 % % exportgraphics(fig12, 'EscapeCR3BP_12.pdf', 'BackgroundColor', 'w', 'ContentType', 'vector')
 
 %% Test Trajectory

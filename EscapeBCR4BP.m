@@ -1,7 +1,7 @@
 %%% EscapeBCR4BP.jl
 %%% Jonathan LeFevre Richmond
 %%% C: 19 August 2026
-%%% U: 29 October 2026
+%%% U: 5 November 2026
 
 clear
 
@@ -146,6 +146,12 @@ b4SE = sqrt(3)/2;
 b5SE = -b4SE;
 
 RSoIE = 0.09877*lstarSE; % Earth sphere of influence radius [km]
+
+%% Sun-B1 Data
+mstarSB1 = mS+mstarEM;
+muSB1 = mstarEM/mstarSB1;
+lstarSB1 = lstarEM*a4;
+tstarSB1 = sqrt(lstarSB1^3/(gmE+gmm+gmS));
 
 %% Sun-Mars Data
 gmM = 4.282837362069909E4; % Mars gravitational parameter [km^3/s^2]
@@ -458,64 +464,190 @@ nSample = size(qVolume, 2);
 disp("Successfully loaded volume data from MAT file!")
 
 %% Sun Angle Sweep
-% xSample = -0.276553;
-% ySample = -0.0745491;
+xSample = -0.276553;
+ySample = -0.0745491;
 % idx = find((abs(xGrid-xSample) < 1E-5) & (abs(yGrid-ySample) < 1E-5))
-% % idx = 64234; % Robust escape
-% % idx = 63776; % Robust capture
-% % idx = 63781; % Solar-assisted escape
-% % idx = 63336; % Solar-inhibited escape
-% 
-% q = map.q(:,idx);
-% tau = 4*pi;
-% tspan = linspace(0, tau, tau*200/pi+1);
-% solCR3BP = ode89(odeCR3BPEM, tspan, q(1:6), odeOpts);
-% 
+% idx = 64234; % Robust escape
+% idx = 63776; % Robust capture
+% idx = 63781; % Solar-assisted escape
+idx = 63336; % Solar-inhibited escape
+
+q = map.q(:,idx);
+tau = 8*pi;
+tspan = linspace(0, tau, tau*200/pi+1);
+solCR3BP = ode89(odeCR3BPEM, tspan, q(1:6), odeOpts);
+
 % qsBCR4BP = zeros(length(tspan), 7, nVolume);
 % parfor j = 1:nVolume
 %     q0 = [q(1:6); thetaVolume(j)];
 %     [~, qsBCR4BP(:,:,j)] = ode89(odeBCR4BPEM, tspan, q0, odeOpts);
 % end
-% 
-% fig9 = figure("Position", [200 100 1200 750]);
-% hold on
-% Earth = plot3DBody("Earth", RE/lstarEM, [-muEM, 0, 0]);
-% set(Earth, 'DisplayName', "Earth")
-% Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
-% set(Moon, 'DisplayName', "Moon")
-% scatter3(a1EM, 0, 0, 20, 'r', 'filled', 'd', 'DisplayName', "EM $L_{1}$")
-% scatter3(a2EM, 0, 0, 20, [1 0.5 0], 'filled', 'd', 'DisplayName', "EM $L_{2}$")
-% scatter3(solCR3BP.y(1,1), solCR3BP.y(2,1), solCR3BP.y(3,1), 50, 'g', 'filled', 'DisplayName', "Start")
+theta0 = 3*pi/4;
+solBCR4BP = ode89(odeBCR4BPEM, tspan, [q(1:6); theta0], odeOpts);
+
+fig9 = figure("Position", [200 100 1200 750]);
+hold on
+Earth = plot3DBody("Earth", RE/lstarEM, [-muEM, 0, 0]);
+set(Earth, 'DisplayName', "Earth")
+Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
+set(Moon, 'DisplayName', "Moon")
+scatter3(a1EM, 0, 0, 20, 'r', 'filled', 'd', 'DisplayName', "EM $L_{1}$")
+scatter3(a2EM, 0, 0, 20, [1 0.5 0], 'filled', 'd', 'DisplayName', "EM $L_{2}$")
+scatter3(solCR3BP.y(1,1), solCR3BP.y(2,1), solCR3BP.y(3,1), 50, 'g', 'filled', 'DisplayName', "Start")
 % for j = [25:45, 115:135]
 %     plot3(qsBCR4BP(:,1,j), qsBCR4BP(:,2,j), qsBCR4BP(:,3,j), 'Color', angleColor(wrapTo2Pi(thetaVolume(j))), 'LineWidth', 0.5, 'HandleVisibility', 'off');
 % end
-% plot3(solCR3BP.y(1,:), solCR3BP.y(2,:), solCR3BP.y(3,:), 'w--', 'LineWidth', 0.5, 'DisplayName', "CR3BP");
-% axis equal
-% if primary == "Moon"
-%     axis([1-muEM-0.2 1-muEM+0.2 -0.2 0.2])
-% else
-%     axis([-1.25 1.25 -1.25 1.25])
-% end
-% grid on
-% xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
-% ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
-% title("Earth-Moon Rot.", 'Interpreter', 'latex')
+plot3(solBCR4BP.y(1,:), solBCR4BP.y(2,:), solBCR4BP.y(3,:), 'DisplayName', 'BCR4BP')
+plot3(solCR3BP.y(1,:), solCR3BP.y(2,:), solCR3BP.y(3,:), 'w--', 'LineWidth', 0.5, 'DisplayName', "CR3BP");
+axis equal
+if primary == "Moon"
+    axis([1-muEM-0.2 1-muEM+0.2 -0.2 0.2])
+else
+    axis([-1.25 1.25 -1.25 1.25])
+end
+grid on
+xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
+ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
+title("Earth-Moon Rot.", 'Interpreter', 'latex')
 % colormap(phasemap)
 % cb9 = colorbar;
 % clim([0 360])
 % cb9.Ticks = 0:90:360;
 % ylabel(cb9, "$\theta_{S}$ [deg]", 'Interpreter', 'latex', 'Rotation', 0, 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'center');
 % cb9.Label.Position = cb9.Label.Position+[-3 185 0];
-% leg9 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
-% leg9.Position = leg9.Position+[0.07 0 0 0];
-% drawnow;
-% set(leg9.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
-% set(gca, 'Color', 'k');
-% view(2)
-% hold off
-% ax9 = gca;
-% ax9.SortMethod = 'childorder';
-% % exportgraphics(fig9, 'EscapeBCR4BP_9.png','BackgroundColor', 'k')
+leg9 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
+leg9.Position = leg9.Position+[0.07 0 0 0];
+drawnow;
+set(leg9.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
+set(gca, 'Color', 'k');
+view(2)
+hold off
+ax9 = gca;
+ax9.SortMethod = 'childorder';
+% exportgraphics(fig9, 'EscapeBCR4BP_9.png','BackgroundColor', 'k')
+
+%% Trajectory Animation
+tInterp = [0:(0.05*3600*24/tstarEM):tau, tau];
+
+qBCR4BP = deval(solBCR4BP, tInterp);
+[tInterpSB1, qBCR4BPSB1] = rotEMToRotSB1(muSB1, m4, a4, tstarEM, tstarSB1, tInterp, qBCR4BP'); 
+[~, qEarthSB1] = rotEMToRotSB1(muSB1, m4, a4, tstarEM, tstarSB1, tInterp, [ones(length(tInterp), 1)*[-muEM, zeros(1, 5)], qBCR4BP(7,:)']);
+[~, qMoonSB1] = rotEMToRotSB1(muSB1, m4, a4, tstarEM, tstarSB1, tInterp, [ones(length(tInterp), 1)*[1-muEM, zeros(1, 5)], qBCR4BP(7,:)']);
+
+instJC = zeros(length(tInterp));
+for j = 1:length(tInterp)
+    instJC(j) = getJC(muEM, qBCR4BP(1:6,j));
+end
+
+xGrid = linspace(-1.25, 1.25, 500);
+yGrid = linspace(-1.25, 1.25, 500);
+[xq, yq] = meshgrid(xGrid, yGrid);
+r_13 = sqrt((xq+muEM).^2+yq.^2);
+r_23 = sqrt((xq-1+muEM).^2+yq.^2);
+Us = (1-muEM)./r_13+muEM./r_23+(1/2).*(xq.^2+yq.^2);
+JCs = 2.*Us;
+
+fig11 = figure('Position', [100 100 1500 750]);
+
+ax11EM = axes('Position', [0.08 0.15 0.4 0.7]);
+ax11SB1 = axes('Position', [0.5 0.48 0.43 0.43]);
+ax11H = axes('Position', [0.55 0.11 0.33 0.22]);
+cartAxes = [ax11EM, ax11SB1];
+allAxes = [cartAxes, ax11H];
+for a = cartAxes
+    axis(a, 'equal')
+end
+for a = allAxes
+    grid(a, 'on');
+    hold(a, 'on');
+end
+
+xlabel(ax11EM, "$x$ [E-M ndim]", 'Interpreter', 'latex')
+ylabel(ax11EM, "$y$ [E-M ndim]", 'Interpreter', 'latex')
+title(ax11EM, "Earth-Moon Rot.", 'Interpreter', 'latex')
+view(ax11EM, 2)
+xlabel(ax11SB1, "$X$ [S-$B_{1}$ ndim]", 'Interpreter', 'latex')
+ylabel(ax11SB1, "$Y$ [S-$B_{1}$ ndim]", 'Interpreter', 'latex')
+title(ax11SB1, "Sun-$B_{1}$ Rot.", 'Interpreter', 'latex')
+view(ax11SB1, 2)
+xlabel(ax11H, "$\tau$ [E-M ndim]", 'Interpreter', 'latex')
+ylabel(ax11H, "JC [E-M ndim]", 'Interpreter', 'latex')
+title(ax11H, "JC Variation", 'Interpreter', 'latex')
+view(ax11H, 2)
+
+xlim(ax11EM, [-1.25 1.25])
+ylim(ax11EM, [-1.25 1.25])
+
+xlim(ax11SB1, [0.996 1.004])
+ylim(ax11SB1, [-0.004 0.004])
+
+xlim(ax11H, [0 tInterp(end)])
+ylim(ax11H, [3.02 3.07])
+
+[Earth_EM, ~, ~, ~] = plot3DBodyVid(ax11EM, "Earth", RE/lstarEM, [-muEM, 0, 0]);
+set(Earth_EM, 'DisplayName', "Earth")
+[Moon_EM, ~, ~, ~] = plot3DBodyVid(ax11EM, "Moon", Rm/lstarEM, [1-muEM, 0, 0]);
+set(Moon_EM, 'DisplayName', 'Moon')
+L1 = scatter(ax11EM, a1EM, 0, 20, 'r', 'filled', 'd', 'DisplayName', "E-M $L_{1}$");
+L2 = scatter(ax11EM, a2EM, 0, 20, [1 0.5 0], 'filled', 'd', 'DisplayName', "E-M $L_{2}$");
+traj_CR3BP_EM = plot(ax11EM, solCR3BP.y(1,:), solCR3BP.y(2,:), 'Color', [1 1 1 0.5], 'LineWidth', 0.5, 'DisplayName', 'CR3BP');
+q0 = scatter(ax11EM, q(1), q(2), 20, 'g', 'filled', 'DisplayName', "IC");
+
+traj_Moon = plot(ax11SB1, qMoonSB1(:,1), qMoonSB1(:,2), 'w:', 'LineWidth', 0.5);
+
+JC_CR3BP = yline(ax11H, JC, 'w--', 'DisplayName', "JC");
+
+hist_BCR4BP_EM = plot(ax11EM, NaN, NaN, 'b', 'DisplayName', "BCR4BP");
+[~, ZVC] = contour(ax11EM, xq, yq, JCs, 'w', 'LineWidth', 1, 'DisplayName', "ZVC");
+arrow = quiver(ax11EM, ax11EM.XLim(1)+0.075*diff(ax11EM.XLim), ax11EM.YLim(2)-0.075*diff(ax11EM.YLim), NaN, NaN, 0, 'filled', 'y', 'LineWidth', 2.5, 'MaxHeadSize', 0.6);
+
+hist_BCR4BP_SB1 = plot(ax11SB1, NaN, NaN, 'b', 'HandleVisibility', 'off');
+[EarthSB1, sx_E, sy_E, sz_E] = plot3DBodyVid(ax11SB1, "Earth", RE/lstarSB1, [0, 0, 0]);
+set(EarthSB1, 'DisplayName', "Earth")
+[MoonSB1, sx_m, sy_m, sz_m] = plot3DBodyVid(ax11SB1, "Moon", 5*Rm/lstarSB1, [0, 0, 0]);
+set(MoonSB1, 'DisplayName', "Moon (x5)")
+
+hist_JC = plot(ax11H, NaN, NaN, 'b', 'HandleVisibility', 'off');
+
+mark_EM = scatter(ax11EM, NaN, NaN, 50, 'b', 'filled', 'HandleVisibility', 'off');
+
+mark_SB1 = scatter(ax11SB1, NaN, NaN, 50, 'b', 'filled', 'HandleVisibility', 'off');
+
+mark_JC = scatter(ax11H, NaN, NaN, 50, 'b', 'filled', 'HandleVisibility', 'off');
+
+tit11 = annotation(fig11, 'textbox', [0.182 0.93 0.2 0.06], 'String', 'Elapsed Time: 0 d.', 'FontName', 'Times New Roman', 'FontSize', 18, 'Color', 'w', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
+
+% v = VideoWriter('EscapeBCR4BP_traj.mp4', 'MPEG-4');
+% v.FrameRate = 10;
+% v.Quality = 100;
+% open(v);
+
+step = 10;
+for j = [1:step:length(tInterp), length(tInterp)]
+    t = tInterp(j);
+
+    set(hist_BCR4BP_EM, 'XData', qBCR4BP(1,1:j), 'YData', qBCR4BP(2,1:j))
+    set(mark_EM, 'XData', qBCR4BP(1,j), 'YData', qBCR4BP(2,j))
+    set(ZVC, 'LevelList', [instJC(j), instJC(j)])
+    set(arrow, 'UData', 0.18*cos(qBCR4BP(7,j)), 'VData', 0.18*sin(qBCR4BP(7,j)))
+
+    set(hist_BCR4BP_SB1, 'XData', qBCR4BPSB1(1:j,1), 'YData', qBCR4BPSB1(1:j,2))
+    set(mark_SB1, 'XData', qBCR4BPSB1(j,1), 'YData', qBCR4BPSB1(j,2))
+    set(EarthSB1, 'XData', sx_E+qEarthSB1(j,1), 'YData', sy_E+qEarthSB1(j,2))
+    set(MoonSB1, 'XData', sx_m+qMoonSB1(j,1), 'YData', sy_m+qMoonSB1(j,2));
+
+    set(hist_JC, 'XData', tInterp(1:j), 'YData', instJC(1:j))
+    set(mark_JC, 'XData', tInterp(j), 'YData', instJC(j))
+
+    set(tit11, 'String', sprintf('Elapsed Time: %.0f d.', t*tstarEM/3600/24))
+
+    drawnow limitrate;
+    pause(0.1)
+    % writeVideo(v, getframe(fig11));
+end
+
+% writeVideo(v, getframe(fig11));
+% close(v);
 
 %% Sun Angle Volume
 % xVolume = squeeze(qVolume(1,:,:))';
@@ -553,11 +685,69 @@ disp("Successfully loaded volume data from MAT file!")
 % grid on
 % set(gca, 'Color', 'k');
 % view(3)
+% % view([-1 1 1])
+% % view([1 1 1])
+% % view([1 -1 1])
 % hold off
 % ax8 = gca;
 % % ax8.SortMethod = 'childorder';
 % % exportgraphics(fig8, 'EscapeBCR4BP_8.png', 'BackgroundColor', 'k')
 % % exportgraphics(fig8, 'EscapeBCR4BP_8.pdf', 'BackgroundColor', 'w', 'ContentType', 'vector')
+% 
+% X = xVolume(1,:);
+% Y = yVolume(1,:);
+% limit = 308/2;
+% thetaGrid = repmat(thetaVolume((limit-89):limit).*180./pi, 1, size(flagsVolume, 2));
+% thetaMask = nan(size(flagsVolume((limit-89):limit,:)));
+% thetaMask(flagsVolume((limit-89):limit,:) == lobe) = thetaGrid(flagsVolume((limit-89):limit,:) == lobe);
+% maxtheta = max(thetaMask, [], 1);
+% validIdx = ~isnan(maxtheta) & (X < 0.9);
+% xClean = X(validIdx);
+% yClean = Y(validIdx);
+% zClean = maxtheta(validIdx);
+% xGrid = linspace(-1.2, 1.2, 500);
+% yGrid = linspace(-1.2, 1.2, 500);
+% d = xGrid(2)-xGrid(1);
+% thetaMat = nan(500, 500);
+% colIdx = round((xClean-xGrid(1))/d)+1;
+% rowIdx = round((yClean-yGrid(1))/d)+1;
+% linearIdx = sub2ind(size(thetaMat), rowIdx, colIdx);
+% thetaMat(linearIdx) = zClean;
+% 
+% fig10 = figure("Position", [200 100 1200 750]);
+% hold on
+% scatter(xClean, yClean, 1.75, zClean, 'filled', 'HandleVisibility', 'off')
+% contour(xGrid, yGrid, thetaMat, 5, 'LineColor', 0.3*ones(3,1), 'HandleVisibility', 'off')
+% Earth = plot3DBody("Earth", RE/lstarEM, [-muEM, 0, 0]);
+% set(Earth, 'DisplayName', "Earth")
+% Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
+% set(Moon, 'DisplayName', "Moon")
+% axis equal
+% if primary == "Moon"
+%     axis([1-muEM-0.3 1-muEM+0.3 -0.3 0.3])
+% else
+%     axis([-1.25 1.25 -1.25 1.25])
+% end
+% xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
+% ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
+% title("Earth-Moon Rot.: JC = "+JC, 'Interpreter', 'latex')
+% colormap(phasemap)
+% cb10 = colorbar;
+% clim([0 360])
+% cb10.Ticks = 0:90:360;
+% ylabel(cb10, "$\theta_{S}$ [deg]", 'Interpreter', 'latex', 'Rotation', 0, 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'center');
+% cb10.Label.Position = cb10.Label.Position+[-3 185 0];
+% leg10 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
+% leg10.Position = leg10.Position+[0.07 0 0 0];
+% drawnow;
+% set(leg10.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
+% set(gca, 'Color', 'k');
+% view(2)
+% hold off
+% ax10 = gca;
+% ax10.SortMethod = 'childorder';
+% % exportgraphics(fig10, 'EscapeBCR4BP_10.png', 'BackgroundColor', 'k')
+% % exportgraphics(fig10, 'EscapeBCR4BP_10.pdf', 'BackgroundColor', 'w', 'ContentType', 'vector')
 
 %% Sun Angle Animation
 % fig3 = figure('Position', [200 100 1200 750]);
@@ -641,9 +831,9 @@ disp("Successfully loaded volume data from MAT file!")
 % % flagsDifFull(flagsCR3BP == 9) = 6; % ZVC
 % 
 % flagsDifFull = flagsCR3BP;
-% flagsDifFull(all(flagsVolume < 6, 1).' & (flagsCR3BP < 6)) = 3; % Robust escape
-% flagsDifFull(any(flagsVolume >= 6, 1).' & (flagsCR3BP < 6)) = 3; % Solar-inhibited escape
-% flagsDifFull(any(flagsVolume < 6, 1).' & (flagsCR3BP >= 6)) = 3; % Solar-assisted escape
+% flagsDifFull(all(flagsVolume < 6, 1).' & (flagsCR3BP < 6)) = 2; % Robust escape
+% flagsDifFull(any(flagsVolume >= 6, 1).' & (flagsCR3BP < 6)) = 2; % Solar-inhibited escape
+% flagsDifFull(any(flagsVolume < 6, 1).' & (flagsCR3BP >= 6)) = 2; % Solar-assisted escape
 % flagsDifFull(all(flagsVolume >= 6, 1).' & (flagsCR3BP >= 6)) = 4; % Robust capture
 % flagsDifFull(flagsCR3BP == 8) = 5; % Invalid apse
 % flagsDifFull(flagsCR3BP == 9) = 6; % ZVC
@@ -653,10 +843,27 @@ disp("Successfully loaded volume data from MAT file!")
 % assisted(flagsDifFull >= 4) = 1;
 % intensity = 0.3+0.7*assisted';
 % colors = colors.*intensity;
+% intensityScale = linspace(0.3, 1.0, 256)';
+% intensityMap = difColorMap(2,:).*intensityScale;
+% 
+% xVolume = squeeze(qVolume(1,:,:))';
+% yVolume = squeeze(qVolume(2,:,:))';
+% xClean = xVolume(1,:);
+% yClean = yVolume(1,:);
+% zClean = assisted;
+% xq = linspace(-1.2, 1.2, 500);
+% yq = linspace(-1.2, 1.2, 500);
+% d = xq(2)-xq(1);
+% assistedMat = nan(500, 500);
+% colIdx = round((xClean-xq(1))/d)+1;
+% rowIdx = round((yClean-yq(1))/d)+1;
+% linearIdx = sub2ind(size(assistedMat), rowIdx, colIdx);
+% assistedMat(linearIdx) = zClean;
 % 
 % fig6 = figure("Position", [200 100 1200 750]);
 % hold on
 % scatter(xGrid, yGrid, 1.75, colors, 'filled', 'HandleVisibility', 'off')
+% contour(xq, yq, assistedMat, [0.7, 0.5, 0.3], 'LineColor', 0.7.*ones(1,3), 'HandleVisibility', 'off')
 % Earth = plot3DBody("Earth", RE/lstarEM, [-muEM, 0, 0]);
 % set(Earth, 'DisplayName', "Earth")
 % Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
@@ -664,9 +871,10 @@ disp("Successfully loaded volume data from MAT file!")
 % % scatter(nan, nan, 20, difColorMap(1,:), 'filled', 'DisplayName', "Robust Escape")
 % % scatter(nan, nan, 20, difColorMap(2,:), 'filled', 'DisplayName', "Solar-Inhibited Escape")
 % % scatter(nan, nan, 20, difColorMap(3,:), 'filled', 'DisplayName', "Solar-Assisted Escape")
-% scatter(nan, nan, 20, difColorMap(3,:), 'filled', 'DisplayName', "Escape")
-% scatter(nan, nan, 20, difColorMap(4,:), 'filled', 'DisplayName', "Robust Capture/Impact")
+% scatter(nan, nan, 20, difColorMap(2,:), 'filled', 'DisplayName', "Escape")
+% scatter(nan, nan, 20, difColorMap(4,:), 'filled', 'DisplayName', "Capture/Impact")
 % scatter(nan, nan, 20, difColorMap(6,:), 'filled', 'DisplayName', "ZVC")
+% dummy6 = scatter(nan, nan, 1, nan, 'filled', 'HandleVisibility', 'off');
 % axis equal
 % if primary == "Moon"
 %     axis([1-muEM-0.3 1-muEM+0.3 -0.3 0.3])
@@ -676,7 +884,14 @@ disp("Successfully loaded volume data from MAT file!")
 % xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
 % ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
 % title("Earth-Moon Rot.: JC = "+JC+" Difference Map", 'Interpreter', 'latex')
+% colormap(intensityMap)
+% cb6 = colorbar;
+% clim([0, 1])
+% cb6.TickLabels = 0:10:100;
+% ylabel(cb6, "Escape \%", 'Interpreter', 'latex', 'Rotation', 0, 'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'center');
+% cb6.Label.Position = cb6.Label.Position+[-2.2 0.52 0];
 % leg6 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
+% leg6.Position = leg6.Position+[0.1 0 0 0];
 % drawnow;
 % set(leg6.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
 % set(gca, 'Color', 'k');
