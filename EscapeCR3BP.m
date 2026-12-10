@@ -1,7 +1,7 @@
 %%% EscapeCR3BP.jl
 %%% Jonathan LeFevre Richmond
 %%% C: 16 June 2026
-%%% U: 10 November 2026
+%%% U: 10 December 2026
 
 clear
 
@@ -194,26 +194,26 @@ colorMap = viridis(6); % Escape
 colorMap(7,:) = [0.78, 0.72, 0.66]; % Capture
 colorMap(8,:) = [1, 0, 0]; % Impact
 % colorMap(8,:) = [0.78, 0.72, 0.66]; % Impact
-colorMap(9,:) = [0, 0, 0]; % Invalid apse
-colorMap(10,:) = [1, 1, 1]; % ZVC
-% colorMap(10,:) = [0, 0, 0]; % ZVC
-% colorMap(9,:) = [1, 1, 1]; % Invalid apse
+% colorMap(9,:) = [0, 0, 0]; % Invalid apse
+% colorMap(10,:) = [1, 1, 1]; % ZVC
+colorMap(10,:) = [0, 0, 0]; % ZVC
+colorMap(9,:) = [1, 1, 1]; % Invalid apse
 
 %% Import Apse Data
-% apseData = load('../PhDScripts/Output/ApseStatesCR3BP.mat');
-% qOrbit = apseData.qOrbit;
-% tOrbit = apseData.orbitP;
-% initialStates = apseData.initialStates;
-% periStates = apseData.periStates;
-% periTimes = apseData.periTimes;
-% periProgrades = apseData.periProgrades;
-% if grade == "prograde"
-%     mask = periProgrades;
-% else
-%     mask = ~periProgrades;
-% end
-% xPeri = periStates(1,mask)';
-% yPeri = periStates(2,mask)';
+apseData = load('../PhDScripts/Output/ApseStatesCR3BP.mat');
+qOrbit = apseData.qOrbit;
+tOrbit = apseData.orbitP;
+initialStates = apseData.initialStates;
+periStates = apseData.periStates;
+periTimes = apseData.periTimes;
+periProgrades = apseData.periProgrades;
+if grade == "prograde"
+    mask = periProgrades;
+else
+    mask = ~periProgrades;
+end
+xPeri = periStates(1,mask)';
+yPeri = periStates(2,mask)';
 % 
 % trajEscE = apseData.escE;
 % trajEscv = apseData.escv;
@@ -352,95 +352,95 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % % exportgraphics(fig23, 'EscapeCR3BP_23.png','BackgroundColor', 'w')
 
 %% Import Assist Data
-% assistOrbitData = load('../PhDScripts/Output/AssistOrbitEscapeCR3BP.mat');
-% orbitIC = assistOrbitData.orbitIC;
-% orbitP = assistOrbitData.orbitP;
-% qOrbits = assistOrbitData.orbitStates;
-% qMans = assistOrbitData.manifoldStates;
-% t0s = assistOrbitData.initialTimes;
-% q0s = assistOrbitData.initialStates;
-% 
-% qPeri0 = assistOrbitData.qPeri0;
-% tPeri0 = assistOrbitData.tPeri0;
-% Deltav1 = assistOrbitData.Deltav1;
-% qPeri1 = assistOrbitData.qPeri1;
-% tPeri1 = assistOrbitData.tPeri1;
-% JC1 = assistOrbitData.JC1;
-% Deltav2 = assistOrbitData.Deltav2;
-% qPeri2 = assistOrbitData.qPeri2;
-% tPeri2 = assistOrbitData.tPeri2;
-% JC2 = assistOrbitData.JC2;
-% Deltav3 = assistOrbitData.Deltav3;
-% qPeri3 = assistOrbitData.qPeri3;
-% tPeri3 = assistOrbitData.tPeri3;
-% tEsc = assistOrbitData.tEsc;
-% gamma = assistOrbitData.gamma;
+assistOrbitData = load('../PhDScripts/Output/AssistOrbitEscapeCR3BP.mat');
+orbitIC = assistOrbitData.orbitIC;
+orbitP = assistOrbitData.orbitP;
+qOrbits = assistOrbitData.orbitStates;
+qMans = assistOrbitData.manifoldStates;
+t0s = assistOrbitData.initialTimes;
+q0s = assistOrbitData.initialStates;
+
+qPeri0 = assistOrbitData.qPeri0;
+tPeri0 = assistOrbitData.tPeri0;
+Deltav1 = assistOrbitData.Deltav1;
+qPeri1 = assistOrbitData.qPeri1;
+tPeri1 = assistOrbitData.tPeri1;
+JC1 = assistOrbitData.JC1;
+Deltav2 = assistOrbitData.Deltav2;
+qPeri2 = assistOrbitData.qPeri2;
+tPeri2 = assistOrbitData.tPeri2;
+JC2 = assistOrbitData.JC2;
+Deltav3 = assistOrbitData.Deltav3;
+qPeri3 = assistOrbitData.qPeri3;
+tPeri3 = assistOrbitData.tPeri3;
+tEsc = assistOrbitData.tEsc;
+gamma = assistOrbitData.gamma;
 
 %% Assist Escape Sample
-% sampleIdx = 12;
-% % 1: perigee 6 efficient
-% % 2: perigee 4 efficient
-% % 3: perigee 4 inefficient
-% 
-% solOrbit = ode89(odeCR3BPEM, [0 orbitP], orbitIC, odeOpts);
-% 
-% tInterp = [0:(0.05*3600*24/tstarEM):(t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc];
-% tMan = [tInterp(tInterp < t0s(sampleIdx)), t0s(sampleIdx)];
-% t0 = [t0s(sampleIdx), tInterp((tInterp > t0s(sampleIdx) & (tInterp < t0s(sampleIdx)+tPeri0))), t0s(sampleIdx)+tPeri0];
-% t1 = [t0s(sampleIdx)+tPeri0, tInterp((tInterp > t0s(sampleIdx)+tPeri0) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1)), t0s(sampleIdx)+tPeri0+tPeri1];
-% t2 = [t0s(sampleIdx)+tPeri0+tPeri1, tInterp((tInterp > t0s(sampleIdx)+tPeri0+tPeri1) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1+tPeri2)), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2];
-% t3 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2, tInterp((tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3)), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3];
-% t4 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3)];
-% t05 = [t0s(sampleIdx), tInterp(tInterp > t0s(sampleIdx))];
-% t25 = [t0s(sampleIdx)+tPeri0+tPeri1, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1)];
-% t35 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2)];
-% 
-% solMan = ode89(odeCR3BPEM, [0 t0s(sampleIdx)], qMans(:,sampleIdx), odeOpts);
-% qMan = deval(solMan, tMan);
-% solTraj0 = ode89(odeCR3BPEM, [t0s(sampleIdx) t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], q0s(:,sampleIdx), odeOpts);
-% q05 = deval(solTraj0, t05);
-% solArc0 = ode89(odeCR3BPEM, [t0s(sampleIdx) t0s(sampleIdx)+tPeri0], q0s(:,sampleIdx), odeOpts);
-% q0 = deval(solArc0, t0);
-% if tPeri1 > 0
-%     solArc1 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0 t0s(sampleIdx)+tPeri0+tPeri1], qPeri0, odeOpts);
-%     q1 = deval(solArc1, t1);
-% end
-% solTraj1 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri1, odeOpts);
-% q25 = deval(solTraj1, t25);
-% if tPeri2 > 0
-%     solArc2 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2], qPeri1, odeOpts);
-%     q2 = deval(solArc2, t2);
-% end
-% solTraj2 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri2, odeOpts);
-% q35 = deval(solTraj2, t35);
-% solArc3 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3], qPeri2, odeOpts);
-% q3 = deval(solArc3, t3);
-% solTraj3 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri3, odeOpts);
-% q4 = deval(solTraj3, t4);
-% 
-% qManI = rotToP1Inert(muEM, tMan, qMan');
-% q0I = rotToP1Inert(muEM, t0, q0');
-% if tPeri1 > 0
-%     q1I = rotToP1Inert(muEM, t1, q1');
-% end
-% if tPeri2 > 0
-%     q2I = rotToP1Inert(muEM, t2, q2');
-% end
-% q3I = rotToP1Inert(muEM, t3, q3');
-% q4I = rotToP1Inert(muEM, t4, q4');
-% q05I = rotToP1Inert(muEM, t05, q05');
-% q25I = rotToP1Inert(muEM, t25, q25');
-% q35I = rotToP1Inert(muEM, t35, q35');
-% qMoonI = rotToP1Inert(muEM, tInterp, ones(length(tInterp), 1)*[1-muEM, 0, 0, 0, 0, 0]);
-% 
-% disp("Delta-v 1: "+Deltav1*1000*lstarEM/tstarEM+" m/s")
-% disp("JC 1: "+JC1)
-% disp("Delta-v 2: "+Deltav2*1000*lstarEM/tstarEM+" m/s")
-% disp("JC 2: "+JC2)
-% disp("Delta-v 3: "+Deltav3*1000*lstarEM/tstarEM+" m/s")
-% disp("Total Delta-v: "+(abs(Deltav1)+abs(Deltav2)+abs(Deltav3))*1000*lstarEM/tstarEM+" m/s")
-% disp("Total gamma: "+gamma)
-% disp("Total TOF: "+tInterp(end)*tstarEM/3600/24+ " d")
+sampleIdx = 1;
+% 1: perigee 6 efficient
+% 2: perigee 4 efficient
+% 3: perigee 4 inefficient
+
+solOrbit = ode89(odeCR3BPEM, [0 orbitP], orbitIC, odeOpts);
+
+tInterp = [0:(0.05*3600*24/tstarEM):(t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc];
+tMan = [tInterp(tInterp < t0s(sampleIdx)), t0s(sampleIdx)];
+t0 = [t0s(sampleIdx), tInterp((tInterp > t0s(sampleIdx) & (tInterp < t0s(sampleIdx)+tPeri0))), t0s(sampleIdx)+tPeri0];
+t1 = [t0s(sampleIdx)+tPeri0, tInterp((tInterp > t0s(sampleIdx)+tPeri0) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1)), t0s(sampleIdx)+tPeri0+tPeri1];
+t2 = [t0s(sampleIdx)+tPeri0+tPeri1, tInterp((tInterp > t0s(sampleIdx)+tPeri0+tPeri1) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1+tPeri2)), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2];
+t3 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2, tInterp((tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2) & (tInterp < t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3)), t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3];
+t4 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3)];
+t05 = [t0s(sampleIdx), tInterp(tInterp > t0s(sampleIdx))];
+t25 = [t0s(sampleIdx)+tPeri0+tPeri1, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1)];
+t35 = [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2, tInterp(tInterp > t0s(sampleIdx)+tPeri0+tPeri1+tPeri2)];
+
+solMan = ode89(odeCR3BPEM, [0 t0s(sampleIdx)], qMans(:,sampleIdx), odeOpts);
+qMan = deval(solMan, tMan);
+solTraj0 = ode89(odeCR3BPEM, [t0s(sampleIdx) t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], q0s(:,sampleIdx), odeOpts);
+q05 = deval(solTraj0, t05);
+solArc0 = ode89(odeCR3BPEM, [t0s(sampleIdx) t0s(sampleIdx)+tPeri0], q0s(:,sampleIdx), odeOpts);
+q0 = deval(solArc0, t0);
+if tPeri1 > 0
+    solArc1 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0 t0s(sampleIdx)+tPeri0+tPeri1], qPeri0, odeOpts);
+    q1 = deval(solArc1, t1);
+end
+solTraj1 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri1, odeOpts);
+q25 = deval(solTraj1, t25);
+if tPeri2 > 0
+    solArc2 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2], qPeri1, odeOpts);
+    q2 = deval(solArc2, t2);
+end
+solTraj2 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri2, odeOpts);
+q35 = deval(solTraj2, t35);
+solArc3 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3], qPeri2, odeOpts);
+q3 = deval(solArc3, t3);
+solTraj3 = ode89(odeCR3BPEM, [t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3 t0s(sampleIdx)+tPeri0+tPeri1+tPeri2+tPeri3+tEsc], qPeri3, odeOpts);
+q4 = deval(solTraj3, t4);
+
+qManI = rotToP1Inert(muEM, tMan, qMan');
+q0I = rotToP1Inert(muEM, t0, q0');
+if tPeri1 > 0
+    q1I = rotToP1Inert(muEM, t1, q1');
+end
+if tPeri2 > 0
+    q2I = rotToP1Inert(muEM, t2, q2');
+end
+q3I = rotToP1Inert(muEM, t3, q3');
+q4I = rotToP1Inert(muEM, t4, q4');
+q05I = rotToP1Inert(muEM, t05, q05');
+q25I = rotToP1Inert(muEM, t25, q25');
+q35I = rotToP1Inert(muEM, t35, q35');
+qMoonI = rotToP1Inert(muEM, tInterp, ones(length(tInterp), 1)*[1-muEM, 0, 0, 0, 0, 0]);
+
+disp("Delta-v 1: "+Deltav1*1000*lstarEM/tstarEM+" m/s")
+disp("JC 1: "+JC1)
+disp("Delta-v 2: "+Deltav2*1000*lstarEM/tstarEM+" m/s")
+disp("JC 2: "+JC2)
+disp("Delta-v 3: "+Deltav3*1000*lstarEM/tstarEM+" m/s")
+disp("Total Delta-v: "+(abs(Deltav1)+abs(Deltav2)+abs(Deltav3))*1000*lstarEM/tstarEM+" m/s")
+disp("Total gamma: "+gamma)
+disp("Total TOF: "+tInterp(end)*tstarEM/3600/24+ " d")
 
 % fig18 = figure("Position", [200 100 1200 750]);
 % hold on
@@ -463,12 +463,12 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % leg18 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
 % drawnow;
 % set(leg18.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
-% set(gca, 'Color', 'k');
+% set(gca, 'Color', 'w');
 % view(2)
 % hold off
-% ax19 = gca;
-% ax19.SortMethod = 'childorder';
-% % exportgraphics(fig19, 'EscapeCR3BP_19.png','BackgroundColor', 'k')
+% ax18 = gca;
+% ax18.SortMethod = 'childorder';
+% % exportgraphics(fig18, 'EscapeCR3BP_18.png','BackgroundColor', 'w')
 
 % fig19 = figure("Position", [200 100 1200 750]);
 % hold on
@@ -480,50 +480,50 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % scatter3(a2EM, 0, 0, 20, [1 0.5 0], 'filled', 'd', 'DisplayName', "EM $L_{2}$")
 % % plot3(rHill.*cos(linspace(0, 2*pi, 1001)), rHill.*sin(linspace(0, 2*pi, 1001)), zeros(1,1001), 'w:', 'DisplayName', "Hills Sphere")
 % % plot3(solOrbit.y(1,:), solOrbit.y(2,:), solOrbit.y(3,:), 'g:', 'DisplayName', "Orbit")
-% p191 = plot3WithArrows(solOrbit.y(1,:), solOrbit.y(2,:), solOrbit.y(3,:), 'LineType', ':', 'Color', 'g', 'NumArrows', 2, 'ArrowScale', 5);
+% p191 = plot3WithArrows(solOrbit.y(1,:), solOrbit.y(2,:), solOrbit.y(3,:), 'LineType', ':', 'Color', 'k', 'NumArrows', 2, 'ArrowScale', 5);
 % set(p191, 'DisplayName', "Orbit")
-% scatter3(qMans(1,sampleIdx), qMans(2,sampleIdx), qMans(3,sampleIdx), 20, 'r', 'filled', 'DisplayName', "Step-off")
-% % scatter3(q0s(1,sampleIdx), q0s(2,sampleIdx), q0s(3,sampleIdx), 20, 'g', 'filled', 'DisplayName', "IC")
-% % plot3(solMan.y(1,:), solMan.y(2,:), solMan.y(3,:), 'm', 'DisplayName', "Orig. Traj.")
-% p192 = plot3WithArrows(solMan.y(1,:), solMan.y(2,:), solMan.y(3,:), 'Color', 'm', 'NumArrows', 2, 'ArrowScale', 5);
-% set(p192, 'DisplayName', "Orig. Traj.")
-% % % plot3(solTraj0.y(1,:), solTraj0.y(2,:), solTraj0.y(3,:), 'm', 'HandleVisibility', 'off')
-% % p193 = plot3WithArrows(solTraj0.y(1,:), solTraj0.y(2,:), solTraj0.y(3,:), 'Color', 'm', 'NumArrows', 10, 'ArrowScale', 0.15);
+% % scatter3(qMans(1,sampleIdx), qMans(2,sampleIdx), qMans(3,sampleIdx), 20, 'r', 'filled', 'DisplayName', "Step-off")
+% % scatter3(q0s(1,sampleIdx), q0s(2,sampleIdx), q0s(3,sampleIdx), 30, 'g', 'filled', 'DisplayName', "IC")
+% % plot3(solMan.y(1,:), solMan.y(2,:), solMan.y(3,:), 'c', 'DisplayName', "Orig. Traj.")
+% p192 = plot3WithArrows(solMan.y(1,:), solMan.y(2,:), solMan.y(3,:), 'Color', 'c', 'NumArrows', 2, 'ArrowScale', 5);
+% set(p192, 'DisplayName', "Captured Traj.")
+% % % plot3(solTraj0.y(1,:), solTraj0.y(2,:), solTraj0.y(3,:), 'c', 'HandleVisibility', 'off')
+% % p193 = plot3WithArrows(solTraj0.y(1,:), solTraj0.y(2,:), solTraj0.y(3,:), 'Color', 'c', 'NumArrows', 10, 'ArrowScale', 1);
 % % set(p193, 'HandleVisibility', 'off')
-% % plot3(solArc0.y(1,:), solArc0.y(2,:), solArc0.y(3,:), 'm', 'HandleVisibility', 'off')
-% p194 = plot3WithArrows(solArc0.y(1,:), solArc0.y(2,:), solArc0.y(3,:), 'Color', 'm', 'NumArrows', 2, 'ArrowScale', 2);
+% % plot3(solArc0.y(1,:), solArc0.y(2,:), solArc0.y(3,:), 'c', 'HandleVisibility', 'off')
+% p194 = plot3WithArrows(solArc0.y(1,:), solArc0.y(2,:), solArc0.y(3,:), 'Color', 'c', 'NumArrows', 2, 'ArrowScale', 2.5);
 % set(p194, 'HandleVisibility', 'off')
 % if tPeri1 > 0
-%     % plot3(solArc1.y(1,:), solArc1.y(2,:), solArc1.y(3,:), 'm', 'HandleVisibility', 'off')
-%     p195 = plot3WithArrows(solArc1.y(1,:), solArc1.y(2,:), solArc1.y(3,:), 'Color', 'm', 'NumArrows', 2, 'ArrowScale', 3);
+%     % plot3(solArc1.y(1,:), solArc1.y(2,:), solArc1.y(3,:), 'c', 'HandleVisibility', 'off')
+%     p195 = plot3WithArrows(solArc1.y(1,:), solArc1.y(2,:), solArc1.y(3,:), 'Color', 'c', 'NumArrows', 2, 'ArrowScale', 3);
 %     set(p195, 'HandleVisibility', 'off')
 % end
 % if tPeri2 > 0
-%     % plot3(solArc2.y(1,:), solArc2.y(2,:), solArc2.y(3,:), 'b', 'DisplayName', "Esc. Traj.")
-%     p196 = plot3WithArrows(solArc2.y(1,:), solArc2.y(2,:), solArc2.y(3,:), 'Color', 'b', 'NumArrows', 5, 'ArrowScale', 1.25);
-%     set(p196, 'HandleVisibility', 'off')
-%     % plot3(solTraj1.y(1,:), solTraj1.y(2,:), solTraj1.y(3,:), 'b', 'HandleVisibility', 'off')
-%     p197 = plot3WithArrows(solTraj1.y(1,:), solTraj1.y(2,:), solTraj1.y(3,:), 'Color', 'b', 'NumArrows', 50, 'ArrowScale', 0.15);
-%     set(p197, 'HandleVisibility', 'off')
+%     % % plot3(solTraj1.y(1,:), solTraj1.y(2,:), solTraj1.y(3,:), 'm', 'HandleVisibility', 'off')
+%     % p197 = plot3WithArrows(solTraj1.y(1,:), solTraj1.y(2,:), solTraj1.y(3,:), 'Color', 'm', 'NumArrows', 6, 'ArrowScale', 1);
+%     % set(p197, 'HandleVisibility', 'off')
+%     % plot3(solArc2.y(1,:), solArc2.y(2,:), solArc2.y(3,:), 'm', 'DisplayName', "Esc. Traj.")
+%     p196 = plot3WithArrows(solArc2.y(1,:), solArc2.y(2,:), solArc2.y(3,:), 'Color', 'm', 'NumArrows', 5, 'ArrowScale', 1.25);
+%     set(p196, 'DisplayName', "Escape Traj.")
 % end
-% % plot3(solArc3.y(1,:), solArc3.y(2,:), solArc3.y(3,:), 'c', 'DisplayName', "Flyby Traj.")
-% p198 = plot3WithArrows(solArc3.y(1,:), solArc3.y(2,:), solArc3.y(3,:), 'Color', 'c', 'NumArrows', 2, 'ArrowScale', 2);
-% set(p198, 'HandleVisibility', 'off')
-% % plot3(solTraj2.y(1,:), solTraj2.y(2,:), solTraj2.y(3,:), 'c', 'HandleVisibility', 'off')
-% % % p199 = plot3WithArrows(solTraj2.y(1,:), solTraj2.y(2,:), solTraj2.y(3,:), 'Color', 'c', 'NumArrows', 50, 'ArrowScale', 0.05);
-% % % set(p199, 'HandleVisibility', 'off')
+% % plot3(solTraj2.y(1,:), solTraj2.y(2,:), solTraj2.y(3,:), 'b', 'HandleVisibility', 'off')
+% p199 = plot3WithArrows(solTraj2.y(1,:), solTraj2.y(2,:), solTraj2.y(3,:), 'Color', 0.8*[1 1 1], 'NumArrows', 10, 'ArrowScale', 0.6);
+% set(p199, 'HandleVisibility', 'off')
+% % plot3(solArc3.y(1,:), solArc3.y(2,:), solArc3.y(3,:), 'b', 'DisplayName', "Flyby Traj.")
+% p198 = plot3WithArrows(solArc3.y(1,:), solArc3.y(2,:), solArc3.y(3,:), 'Color', 'b', 'NumArrows', 2, 'ArrowScale', 2.5);
+% set(p198, 'DisplayName', "Flyby Traj.")
 % % plot3(solTraj3.y(1,:), solTraj3.y(2,:), solTraj3.y(3,:), 'g', 'DisplayName', "Final Traj.")
-% p1911 = plot3WithArrows(solTraj3.y(1,:), solTraj3.y(2,:), solTraj3.y(3,:), 'Color', 'g', 'NumArrows', 10, 'ArrowScale', 0.3);
+% p1911 = plot3WithArrows(solTraj3.y(1,:), solTraj3.y(2,:), solTraj3.y(3,:), 'Color', 'g', 'NumArrows', 20, 'ArrowScale', 0.5);
 % set(p1911, 'DisplayName', "Final Traj.")
 % % % scatter3(qPeri0(1), qPeri0(2), qPeri0(3), 20, 'y', 'filled', 'DisplayName', "Peri. 0")
 % if abs(Deltav1) > 0
-%     scatter3(qPeri1(1), qPeri1(2), qPeri1(3), 50, 'w', 'filled', '^', 'DisplayName', "Man. 1")
+%     scatter3(qPeri1(1), qPeri1(2), qPeri1(3), 50, 'k', 'filled', '^', 'DisplayName', "Escape Man.")
 % end
 % if abs(Deltav2) > 0
-%     scatter3(qPeri2(1), qPeri2(2), qPeri2(3), 50, 'w', 'filled', 's', 'DisplayName', "Man. 2")
+%     scatter3(qPeri2(1), qPeri2(2), qPeri2(3), 50, 'k', 'filled', 's', 'DisplayName', "Upstream Man.")
 % end
 % if abs(Deltav3) > 0
-%     scatter3(qPeri3(1), qPeri3(2), qPeri3(3), 50, 'w', 'filled', 'd', 'DisplayName', "Man. 3")
+%     scatter3(qPeri3(1), qPeri3(2), qPeri3(3), 50, 'k', 'filled', 'd', 'DisplayName', "Flyby Man.")
 % end
 % axis equal
 % axis([-1.25 1.25 -1.25 1.25])
@@ -531,16 +531,16 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % grid on
 % xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
 % ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
-% title("Earth-Moon Rot.", 'Interpreter', 'latex')
+% % title("Earth-Moon Rot.", 'Interpreter', 'latex')
 % leg19 = legend('Location', 'bestoutside', 'Interpreter', 'latex');
 % drawnow;
 % set(leg19.EntryContainer.NodeChildren(end).Icon.Transform.Children.Children, 'ColorData', uint8([25; 25; 85; 255]))
-% set(gca, 'Color', 'k');
+% set(gca, 'Color', 'w');
 % view(2)
 % hold off
 % ax19 = gca;
 % ax19.SortMethod = 'childorder';
-% % exportgraphics(fig19, 'EscapeCR3BP_19.png','BackgroundColor', 'k')
+% % exportgraphics(fig19, 'EscapeCR3BP_19.png','BackgroundColor', 'w')
 
 % fig20 = figure("Position", [200 100 1200 750]);
 % hold on
@@ -1057,10 +1057,10 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % idx = 113252 % Indirect
 % idx = 98165 % Failure
 
-% q = map.q(:,idx);
-% % q = initialStates(:,trajIdx);
+% % q = map.q(:,idx);
+% q = initialStates(:,trajIdx);
 % disp("Sample IC: ["+q(1)+", "+q(2)+", "+q(3)+", "+q(4)+", "+q(5)+", "+q(6)+"]")
-% tau = 2*pi;
+% tau = 12*pi;
 % sol = ode89(odeCR3BPEM, [0 tau], q, odeOpts);
 
 % fig2 = figure("Position", [200 100 1200 750]);
@@ -1069,6 +1069,7 @@ odeOpts = odeset('RelTol', 1E-12, 'AbsTol', 1E-12);
 % set(Earth, 'DisplayName', "Earth")
 % Moon = plot3DBody("Moon", Rm/lstarEM, [1-muEM, 0, 0]);
 % set(Moon, 'DisplayName', "Moon")
+% plot3(rHill.*cos(linspace(0, 2*pi, 1001)), rHill.*sin(linspace(0, 2*pi, 1001)), zeros(1,1001), 'w:', 'DisplayName', "Hills Sphere")
 % scatter3(a1EM, 0, 0, 20, 'r', 'filled', 'd', 'DisplayName', "EM $L_{1}$")
 % scatter3(a2EM, 0, 0, 20, [1 0.5 0], 'filled', 'd', 'DisplayName', "EM $L_{2}$")
 % scatter3(sol.y(1,1), sol.y(2,1), sol.y(3,1), 50, 'g', 'filled', 'DisplayName', "Start")
@@ -2094,7 +2095,7 @@ disp("Successfully loaded volume data from MAT file!")
 % end
 % xlabel("$x$ [E-M ndim]", 'Interpreter', 'latex')
 % ylabel("$y$ [E-M ndim]", 'Interpreter', 'latex')
-% title("Earth-Moon Rot.: JC = "+JC, 'Interpreter', 'latex')
+% % title("Earth-Moon Rot.: JC = "+JC, 'Interpreter', 'latex')
 % % colormap(rdbuInvert)
 % colormap(rdbu)
 % cb12 = colorbar;
